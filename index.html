@@ -1,32 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Random Quote Machine</title>
-
-  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta.2/css/bootstrap.css'>
-  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css'>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/index.js" defer></script>
 </head>
-
 <body>
-  <div class="container">
-    <h1 class="text-center">Random Quote Machine</h1>
+  <main class="container">
+    <h1>Random Quote Machine</h1>
     <div class="row">
-      <div class="col-1">
-        <i class="fa fa-chevron-left fa-lg previous"></i>
-      </div>
-      <div class="col text-center">
-        <div class="quote text-left"></div>
-      </div>
-      <div class="col-1 text-center">
-        <i class="fa fa-chevron-right fa-lg next"></i>
-      </div>
+      <div><button type="button" class="previous" aria-label="Previous quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button></div>
+      <div><div class="quote" aria-live="polite"></div></div>
+      <div><button type="button" class="next" aria-label="Next quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4"/></svg></button></div>
     </div>
-  </div>
-  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js'></script>
-  <script src="js/index.js"></script>
+  </main>
 </body>
-
 </html>
