@@ -1,66 +1,48 @@
-$(document).ready(function () {
-  function getQuote(quoteData) {
-    if (quoteData) {
-      var { quote, author } = quoteData;
-      render(quote, author);
-    } else {
-      $.ajax({
-        url: "https://quotesondesign.com/wp-json/wp/v2/posts?orderby=rand&filter",
-        type: "GET",
-        dataType: "json",
-        success: function (data) {
-          var { content: { rendered: quote }, title: { rendered: author } } = data[0];
-          quote = quote.replace(/<\/*p>/gi, '');
-          render(quote, author)
-        },
-        cache: false
-      });
-    }
+document.addEventListener('DOMContentLoaded', () => {
+  const quoteBox = document.querySelector('.quote');
+  const prev = document.querySelector('.previous');
+  const next = document.querySelector('.next');
+  const history = [{ quote: "If you can't explain it simply, you don't understand it well enough.", author: 'Albert Einstein' }];
+  let index = 0, loading = false;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  quoteBox.parentElement.append(status);
+  function plainText(value) {
+    const doc = new DOMParser().parseFromString(value, 'text/html');
+    return doc.body.textContent.trim();
   }
-
-  function render(quote, author) {
-    quoteHistory.push({ quote, author });
-    currQuoteIndex = quoteHistory.length - 1;
-    displayQuote(quote, author);
-    $nextBtn.show();
-    showButtons();
+  function display() {
+    const { quote, author } = history[index];
+    quoteBox.replaceChildren(document.createTextNode('“' + quote + '”'), document.createElement('br'), document.createElement('br'), document.createTextNode('-- ' + author));
+    prev.style.display = index > 0 ? 'inline-block' : 'none';
+    next.style.display = 'inline-block';
   }
-
-  function displayQuote(quote, author) {
-    var html = `<i class="fa fa-quote-left fa-1x" aria-hidden="true"></i>
-    ${quote}<i class="fa fa-quote-right fa-1x" aria-hidden="true"></i>
-    <br><br>-- ${author}
-    `;
-    $(".quote").html(html);
-    $("#anchorDiv").attr("href", "https://twitter.com/intent/tweet?text=" + quote);
-    $("#anchorDiv").html("Tweet");
-  }
-
-  function showButtons() {
-    if (quoteHistory.length > 1 && currQuoteIndex > 0) $prevBtn.show();
-    else $prevBtn.hide();
-  }
-
-  function prevNext() {
-    var direction = $(this).hasClass("previous") ? -1 : 1;
-    if (direction > 0 && currQuoteIndex === quoteHistory.length - 1) {
-      getQuote();
-      return;
-    }
-    currQuoteIndex += direction
-    var { quote, author } = quoteHistory[currQuoteIndex];
-    displayQuote(quote, author);
-    showButtons();
-  }
-
-  $prevBtn = $(".previous");
-  $nextBtn = $(".next");
-  var quoteHistory = [];
-  var currQuoteIndex;
-  getQuote({
-    quote: `If you can't explain it simply, you don't understand it well enough.`,
-    author: 'Albert Einstein'
+  prev.addEventListener('click', () => {
+    if (!loading && index > 0) { index--; display(); }
   });
-
-  $(".previous, .next").on("click", prevNext);
+  next.addEventListener('click', async () => {
+    if (loading) return;
+    if (index < history.length - 1) { index++; display(); return; }
+    loading = true;
+    next.setAttribute('aria-disabled', 'true');
+    status.textContent = 'Loading quote…';
+    try {
+      const response = await fetch('https://quotesondesign.com/wp-json/wp/v2/posts?orderby=rand&filter', { cache: 'no-store', credentials: 'omit' });
+      if (!response.ok) throw new Error('Quote request failed');
+      const data = await response.json();
+      const quote = plainText(data[0].content.rendered);
+      const author = plainText(data[0].title.rendered);
+      if (!quote || !author) throw new Error('Empty quote');
+      history.push({ quote, author });
+      index = history.length - 1;
+      display();
+      status.textContent = '';
+    } catch {
+      status.textContent = 'Unable to load a new quote. Please try again.';
+    } finally {
+      loading = false;
+      next.removeAttribute('aria-disabled');
+    }
+  });
+  display();
 });
